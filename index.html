@@ -1,1 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FasoTâches</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0}
+header{background:#007a33;color:#fff;padding:15px;text-align:center}
+.box{max-width:480px;margin:15px auto;background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+input,select,textarea{width:100%;padding:10px;margin:6px 0 12px;border:1px solid #ccc;border-radius:5px;box-sizing:border-box}
+.row{display:flex;gap:8px}.row select{width:42%}.row input{width:58%}
+button{width:100%;padding:12px;background:#007a33;color:#fff;border:none;border-radius:5px;font-weight:bold;font-size:15px;margin-top:5px}
+.nav{display:flex;background:#fff;border-bottom:2px solid #ddd}
+.nav button{flex:1;background:none;color:#333;border-radius:0;margin:0;font-size:13px}
+.solde{background:#007a33;color:#fff;padding:15px;border-radius:8px;text-align:center;margin-bottom:15px}
+.opt{background:#fff;color:#007a33;border:1px solid #007a33;text-align:left;margin-bottom:8px}
+.warn{background:#fff3cd;color:#856404;padding:10px;border-radius:5px;font-size:13px;margin-bottom:12px}
+.ok{background:#d1ecf1;color:#0c5460;padding:10px;border-radius:5px;font-size:13px;margin-top:10px;display:none}
+.card{border:1px solid #ddd;padding:10px;border-radius:6px;margin-bottom:8px;background:#fafafa;font-size:13px}
+</style>
+</head>
+<body>
+<header><h2>🌍 FasoTâches</h2><small id="top">Travaillez en ligne partout en Afrique</small></header>
+
+<div id="pAuth" class="box">
+  <h3>Connexion / Inscription Afrique</h3>
+  <input type="email" id="mail" placeholder="Votre Adresse Email">
+  <div class="row">
+    <select id="pays">
+      <option value="+226">🇧🇫 +226 (Burkina)</option><option value="+225">🇨🇮 +225 (Côte d'Ivoire)</option>
+      <option value="+223">🇲🇱 +223 (Mali)</option><option value="+221">🇸🇳 +221 (Sénégal)</option>
+      <option value="+228">🇹🇬 +228 (Togo)</option><option value="+229">🇧🇯 +229 (Bénin)</option>
+      <option value="+227">🇳🇪 +227 (Niger)</option><option value="+237">🇨🇲 +237 (Cameroun)</option>
+      <option value="+224">🇬🇳 +224 (Guinée)</option><option value="+243">🇨🇩 +243 (RD Congo)</option>
+      <option value="+242">🇨🇬 +242 (Congo)</option><option value="+241">🇬🇦 +241 (Gabon)</option>
+    </select>
+    <input type="tel" id="tel" placeholder="Numéro Mobile">
+  </div>
+  <input type="password" id="mdp" placeholder="Mot de passe">
+  <button id="btnGo">Accéder à mon compte</button>
+</div>
+
+<div id="pApp" style="display:none">
+  <div class="nav">
+    <button onclick="vue('v1')">💼 Tâches</button>
+    <button onclick="vue('v2')">💰 Retrait</button>
+    <button onclick="vue('v3')">🏢 Entreprise</button>
+    <button id="bAdm" onclick="vue('v4');adm()" style="display:none;background:#d9534f;color:#fff">👑 Patron</button>
+  </div>
+  <div id="v1" class="box">
+    <div class="solde"><div>Votre solde</div><h1><span id="sU">0</span> FCFA</h1></div>
+    <div id="t1">
+      <p><b>Bonus de bienvenue (+15 FCFA — 1 seule fois) :</b> Quelle couleur arrête les voitures au feu ?</p>
+      <button class="opt" onclick="pay(30)">🔴 Rouge</button>
+      <button class="opt" onclick="alert('Mauvaise réponse')">🟢 Vert</button>
+    </div><hr>
+    <div id="cpx" style="margin-top:10px;"></div>
+</div>
+
+  <div id="v2" class="box" style="display:none">
+    <h3>Retrait Mobile Money</h3>
+    <div class="warn">📅 Retraits ouverts <b>uniquement le 15 du mois</b> • Min. <b>3 000 FCFA</b> • Délai : <b>3 jours</b>.</div>
+    <select id="op"><option>Orange Money</option><option>Moov Money</option><option>Wave</option><option>MTN</option></select>
+    <input type="tel" id="tR" placeholder="Numéro"><input type="number" id="mR" placeholder="Montant (Min. 3000)">
+    <button id="btnR" style="background:#ff6600">Demander mon paiement (Le 15)</button>
+    <div id="msgOk" class="ok"></div>
+  </div>
+  <div id="v3" class="box" style="display:none">
+    <h3>Espace Entreprises</h3>
+    <input type="text" id="nE" placeholder="Nom entreprise"><textarea id="mE" placeholder="Vos tâches..."></textarea>
+    <button id="btnE" style="background:#0056b3">Envoyer</button>
+  </div>
+  <div id="v4" class="box" style="display:none">
+    <h3>👑 Tableau Patron</h3>
+    <p><b>Gain total Patron (50%) :</b> <span id="gP">0</span> FCFA</p><hr>
+    <h4>💸 Retraits à payer</h4><div id="lR">...</div><hr>
+    <h4>👥 Membres</h4><div id="lU">...</div>
+  </div>
+</div>
+
+<script>
+const DB = atob("aHR0cHM6Ly9maXJlc3RvcmUuZ29vZ2xlYXBpcy5jb20vdjEvcHJvamVjdHMvYWZyaXRhY2hlcy9kYXRhYmFzZXMvKGRlZmF1bHQpL2RvY3VtZW50cw==");
+let uMail="", uTel="", uMdp="", uSolde=0, uDone="";
+function vue(id){['v1','v2','v3','v4'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block';}
+async function saveU(e,t,p,s,d){await fetch(DB+"/utilisateurs/"+encodeURIComponent(e),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{email:{stringValue:e},telephone:{stringValue:t},mdp:{stringValue:p},solde:{integerValue:String(s)},done:{stringValue:d}}})});}
+
+document.getElementById('btnGo').onclick=async function(){
+  const m=document.getElementById('mail').value.trim().toLowerCase(), t=document.getElementById('pays').value+" "+document.getElementById('tel').value.trim(), p=document.getElementById('mdp').value;
+  if(!m||!document.getElementById('tel').value||!p)return alert("Remplissez tout !");
+  this.innerText="Connexion...";
+  const r=await fetch(DB+"/utilisateurs/"+encodeURIComponent(m));
+  if(r.ok){const f=(await r.json()).fields;if(f.mdp.stringValue!==p){this.innerText="Accéder à mon compte";return alert("Mot de passe faux");}uSolde=parseInt(f.solde.integerValue||0);uTel=f.telephone.stringValue;uMdp=p;uDone=f.done?.stringValue||"";}
+      else{uSolde=0;uTel=t;uMdp=p;uDone="";await saveU(m,t,p,0,"");}
+    const pt = String.fromCharCode(46);
+    document.getElementById('cpx').innerHTML='<iframe width="100%" height="600px" frameborder="0" src="https://offers'+pt+'cpx-research'+pt+'com/index'+pt+'php?app_id=38307&ext_user_id='+encodeURIComponent(m)+'"></iframe>';
+    uMail=m;document.getElementById('sU').innerText=uSolde;document.getElementById('pAuth').style.display='none';document.getElementById('pApp').style.display='block';document.getElementById('top').innerText=m+" ("+uTel+")";document.getElementById('tR').value=uTel;
+    if(uDone.includes("t1"))document.getElementById('t1').innerHTML="✅ Bonus de bienvenue déjà validé (+15 FCFA)";
+    if(m==="erveo5156@gmail.com")document.getElementById('bAdm').style.display='block';
+};
+
+async function pay(tot){
+  if(uDone.includes("t1"))return;
+  uDone="t1";const part=tot/2;uSolde+=part;document.getElementById('sU').innerText=uSolde;document.getElementById('t1').innerHTML="✅ Bonus validé (+"+part+" FCFA)";
+  await saveU(uMail,uTel,uMdp,uSolde,uDone);
+  const sr=await fetch(DB+"/stats/patron");let ap=sr.ok?parseInt((await sr.json()).fields?.totalPatron?.integerValue||0):0;
+  await fetch(DB+"/stats/patron",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{totalPatron:{integerValue:String(ap+part)}}})});
+}
+
+document.getElementById('btnR').onclick=async function(){
+  if(new Date().getDate()!==15)return alert("⏳ Retraits ouverts uniquement le 15 de chaque mois.");
+  const mt=parseInt(document.getElementById('mR').value);if(!mt||mt<3000||mt>uSolde)return alert("⚠️ Min. 3000 FCFA et solde suffisant.");
+  await fetch(DB+"/retraits",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{email:{stringValue:uMail},operateur:{stringValue:document.getElementById('op').value},numero:{stringValue:document.getElementById('tR').value},montant:{integerValue:String(mt)},statut:{stringValue:"En attente"},date:{stringValue:new Date().toLocaleDateString('fr-FR')}}})});
+  uSolde=0;await saveU(uMail,uTel,uMdp,0,uDone);document.getElementById('sU').innerText=0;this.style.display='none';
+  const b=document.getElementById('msgOk');b.style.display='block';b.innerHTML="✅ Demande de "+mt+" FCFA envoyée ! Solde remis à 0. Patientez 3 jours.";
+};
+
+document.getElementById('btnE').onclick=async function(){
+  const n=document.getElementById('nE').value,m=document.getElementById('mE').value;if(!n||!m)return alert("Remplissez tout !");
+  await fetch(DB+"/entreprises",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{nom:{stringValue:n},msg:{stringValue:m}}})});alert("Demande envoyée !");
+};
+
+async function adm(){
+  const sr=await fetch(DB+"/stats/patron");document.getElementById('gP').innerText=sr.ok?((await sr.json()).fields?.totalPatron?.integerValue||0):0;
+  const rr=await fetch(DB+"/retraits");let hR="";
+  if(rr.ok)((await rr.json()).documents||[]).forEach(d=>{const f=d.fields,p=d.name.split('/documents/')[1],st=f.statut.stringValue;hR+=`<div class="card"><b>${f.email.stringValue}</b> - ${f.operateur.stringValue}: ${f.numero.stringValue}<br><b>${f.montant.integerValue} FCFA</b> (${st}) ${st==="En attente"?`<button onclick="okP('${p}')" style="padding:5px">✅ Payé</button>`:""}</div>`;});
+  document.getElementById('lR').innerHTML=hR||"Aucun retrait";
+  const ur=await fetch(DB+"/utilisateurs");let hU="";
+  if(ur.ok)((await ur.json()).documents||[]).forEach(d=>{const f=d.fields;hU+=`<div class="card">${f.email.stringValue} (${f.telephone.stringValue}) - <b>${f.solde.integerValue} FCFA</b></div>`;});
+  document.getElementById('lU').innerHTML=hU||"Aucun membre";
+}
+async function okP(p){await fetch(DB+"/"+p+"?updateMask.fieldPaths=statut",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{statut:{stringValue:"Payé"}}})});adm();}
+</script>
+<footer style="text-align:center;padding:15px;font-size:12px;color:#666">
+    FasoTâches © 2026 - <a href="#" onclick="alert('CONDITIONS & POLITIQUE DE CONFIDENTIALITÉ - FasoTâches :\n\n1. Un seul compte par personne (VPN strictement interdit).\n2. Retraits ouverts le 15 de chaque mois dès 3 000 FCFA (paiement sous 3 jours).\n3. Vos données (email, numéro) servent uniquement à gérer votre compte et vos paiements via nos partenaires sécurisés (CPX Research).');return false;" style="color:#007a33;font-weight:bold">📜 Conditions d'utilisation & Politique de confidentialité</a>
+</footer>
+</body>
+  </html>
 
